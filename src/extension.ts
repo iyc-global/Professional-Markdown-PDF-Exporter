@@ -3,7 +3,7 @@ import { ExportPdfCommand } from './commands/exportPdfCommand';
 import { logger } from './utils/logger';
 
 /**
- * Extension entry point. Wires the three commands to a single shared
+ * Extension entry point. Wires the four commands to a single shared
  * `ExportPdfCommand` instance and registers everything for disposal.
  */
 export function activate(context: vscode.ExtensionContext): void {
@@ -24,6 +24,10 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand(
       'professionalMarkdownPdf.exportEnglishPdf',
       (resourceUri?: vscode.Uri) => exporter.runWithPreset('english', resourceUri),
+    ),
+    vscode.commands.registerCommand(
+      'professionalMarkdownPdf.exportPersianPdf',
+      (resourceUri?: vscode.Uri) => exporter.runWithPreset('persian', resourceUri),
     ),
     { dispose: () => logger.dispose() },
   );

@@ -15,22 +15,34 @@ export interface HtmlBuildOptions {
 /** A bundled font face to embed as a base64 `@font-face` rule. */
 interface BundledFont {
   readonly family: string;
-  readonly weight: 400 | 700;
+  /** CSS `font-weight`; a range (e.g. `100 900`) for variable fonts. */
+  readonly weight: string;
   readonly fileName: string;
 }
 
 /**
- * Arabic fonts bundled with the extension (SIL Open Font License — see
- * `src/styles/fonts/OFL.txt`). They are embedded directly into the document
- * so Arabic output is identical regardless of which fonts the user's machine
- * happens to have installed.
+ * Fonts bundled with the extension (SIL Open Font License — see the `OFL*.txt`
+ * files in `src/styles/fonts/`), keyed by preset. They are embedded directly
+ * into the document so output is identical regardless of which fonts the
+ * user's machine happens to have installed. Presets with an empty list rely
+ * on the system fonts in their CSS stack.
  */
-const ARABIC_FONTS: readonly BundledFont[] = [
-  { family: 'Noto Naskh Arabic', weight: 400, fileName: 'noto-naskh-arabic-arabic-400-normal.woff2' },
-  { family: 'Noto Naskh Arabic', weight: 700, fileName: 'noto-naskh-arabic-arabic-700-normal.woff2' },
-  { family: 'Noto Kufi Arabic', weight: 400, fileName: 'noto-kufi-arabic-arabic-400-normal.woff2' },
-  { family: 'Noto Kufi Arabic', weight: 700, fileName: 'noto-kufi-arabic-arabic-700-normal.woff2' },
-];
+const BUNDLED_FONTS: Readonly<Record<PdfPreset, readonly BundledFont[]>> = {
+  arabic: [
+    { family: 'Noto Naskh Arabic', weight: '400', fileName: 'noto-naskh-arabic-arabic-400-normal.woff2' },
+    { family: 'Noto Naskh Arabic', weight: '700', fileName: 'noto-naskh-arabic-arabic-700-normal.woff2' },
+    { family: 'Noto Kufi Arabic', weight: '400', fileName: 'noto-kufi-arabic-arabic-400-normal.woff2' },
+    { family: 'Noto Kufi Arabic', weight: '700', fileName: 'noto-kufi-arabic-arabic-700-normal.woff2' },
+  ],
+  english: [],
+  // Vazirmatn covers both the Arabic (Persian) and Latin scripts; three
+  // static instances are enough for body, semibold and bold Persian type.
+  persian: [
+    { family: 'Vazirmatn', weight: '400', fileName: 'vazirmatn-regular-400.woff2' },
+    { family: 'Vazirmatn', weight: '600', fileName: 'vazirmatn-semibold-600.woff2' },
+    { family: 'Vazirmatn', weight: '700', fileName: 'vazirmatn-bold-700.woff2' },
+  ],
+};
 
 /**
  * Assembles a self-contained HTML document: correct `lang`/`dir`, embedded
@@ -38,7 +50,7 @@ const ARABIC_FONTS: readonly BundledFont[] = [
  * rendered Markdown body.
  *
  * All assets (CSS presets under `src/styles`, the highlight theme, and the
- * bundled Arabic `.woff2` fonts) are shipped verbatim in the packaged
+ * bundled `.woff2` fonts) are shipped verbatim in the packaged
  * extension and read from disk at export time, then inlined so the temporary
  * HTML file is fully portable.
  */
@@ -46,7 +58,7 @@ export class HtmlBuilder {
   private readonly stylesDir: string;
   private readonly fontsDir: string;
   private readonly textCache = new Map<string, string>();
-  private fontFaceCache: string | undefined;
+  private readonly fontFaceCache = new Map<PdfPreset, string>();
 
   /**
    * @param extensionPath Absolute root path of the installed extension.
@@ -101,19 +113,21 @@ ${options.bodyHtml}
   }
 
   /**
-   * Build the `@font-face` declarations for a preset. The Arabic preset embeds
-   * the bundled Noto fonts as base64; the English preset relies on the common
-   * system fonts in its CSS stack and needs no embedded faces.
+   * Build the `@font-face` declarations for a preset. The Arabic and Persian
+   * presets embed their bundled fonts as base64; the English preset relies on
+   * the common system fonts in its CSS stack and needs no embedded faces.
    */
   private async buildFontFaceCss(preset: PdfPreset): Promise<string> {
-    if (preset !== 'arabic') {
+    const fonts = BUNDLED_FONTS[preset];
+    if (fonts.length === 0) {
       return '';
     }
-    if (this.fontFaceCache !== undefined) {
-      return this.fontFaceCache;
+    const cached = this.fontFaceCache.get(preset);
+    if (cached !== undefined) {
+      return cached;
     }
     const faces = await Promise.all(
-      ARABIC_FONTS.map(async (font) => {
+      fonts.map(async (font) => {
         const bytes = await readBinaryFile(path.join(this.fontsDir, font.fileName));
         const base64 = bytes.toString('base64');
         return `@font-face {
@@ -125,10 +139,11 @@ ${options.bodyHtml}
 }`;
       }),
     );
-    this.fontFaceCache = `/* Embedded Arabic fonts (SIL OFL) for deterministic output */\n${faces.join(
+    const css = `/* Embedded ${preset} fonts (SIL OFL) for deterministic output */\n${faces.join(
       '\n',
     )}`;
-    return this.fontFaceCache;
+    this.fontFaceCache.set(preset, css);
+    return css;
   }
 }
 

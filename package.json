@@ -1,7 +1,7 @@
 {
   "name": "professional-markdown-pdf-exporter",
   "displayName": "Professional Markdown PDF Exporter",
-  "description": "Export Markdown files to polished Arabic RTL or English LTR A4 PDFs directly from VS Code.",
+  "description": "Export Markdown files to polished Arabic, Persian, or English A4 PDFs directly from VS Code.",
   "version": "0.2.0",
   "publisher": "iyc",
   "author": {
@@ -30,6 +30,8 @@
     "pdf",
     "export",
     "arabic",
+    "persian",
+    "farsi",
     "rtl",
     "english",
     "document",
@@ -55,6 +57,11 @@
         "command": "professionalMarkdownPdf.exportEnglishPdf",
         "title": "Export as English PDF",
         "category": "Markdown PDF"
+      },
+      {
+        "command": "professionalMarkdownPdf.exportPersianPdf",
+        "title": "Export as Persian PDF",
+        "category": "Markdown PDF"
       }
     ],
     "menus": {
@@ -69,6 +76,10 @@
         },
         {
           "command": "professionalMarkdownPdf.exportEnglishPdf",
+          "when": "resourceLangId == markdown"
+        },
+        {
+          "command": "professionalMarkdownPdf.exportPersianPdf",
           "when": "resourceLangId == markdown"
         }
       ],
@@ -142,6 +153,7 @@
     "@typescript-eslint/parser": "^7.18.0",
     "@vscode/vsce": "^3.2.1",
     "eslint": "^8.57.0",
-    "typescript": "^5.5.4"
+    "typescript": "^5.5.4",
+    "vazirmatn": "^33.0.3"
   }
 }

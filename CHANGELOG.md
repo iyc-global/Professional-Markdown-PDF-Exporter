@@ -3,6 +3,12 @@
 All notable changes to **Professional Markdown PDF Exporter** are documented
 in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Persian RTL preset (`Export as Persian PDF`), typeset entirely in the
+  bundled Vazirmatn variable font (weights 100–900, SIL OFL)
+- New Persian sample document and a third pipeline-verification export
+
 ## 0.2.0
 
 - Syntax highlighting for fenced code blocks (rendered at export time; no

@@ -30,7 +30,7 @@ const RECOMMENDED_CHROME_MAJOR = 100;
 /**
  * Orchestrates the end-to-end export workflow and is the single home for all
  * user-facing command behaviour. One instance is created at activation and
- * shared by the three registered commands.
+ * shared by the four registered commands.
  */
 export class ExportPdfCommand {
   private readonly renderer = new MarkdownRenderer();
@@ -61,7 +61,8 @@ export class ExportPdfCommand {
 
   /**
    * `professionalMarkdownPdf.exportArabicPdf` /
-   * `professionalMarkdownPdf.exportEnglishPdf` — export directly with a fixed
+   * `professionalMarkdownPdf.exportEnglishPdf` /
+   * `professionalMarkdownPdf.exportPersianPdf` — export directly with a fixed
    * preset, skipping the chooser.
    */
   public async runWithPreset(preset: PdfPreset, resourceUri?: vscode.Uri): Promise<void> {
@@ -172,6 +173,12 @@ export class ExportPdfCommand {
         description: 'RTL',
         detail: 'Right-to-left layout with Arabic-friendly typography.',
         preset: 'arabic',
+      },
+      {
+        label: '$(globe) Persian Professional PDF',
+        description: 'RTL',
+        detail: 'Right-to-left layout typeset in Vazirmatn for Persian documents.',
+        preset: 'persian',
       },
     ];
     const choice = await vscode.window.showQuickPick(items, {

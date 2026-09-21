@@ -12,18 +12,21 @@
  */
 import './vscodeStub';
 import * as assert from 'assert';
+import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { AssetResolver } from '../services/assetResolver';
 import { BrowserDetector } from '../services/browserDetector';
+import { HtmlBuilder } from '../services/htmlBuilder';
 import { OutputPathResolver } from '../services/outputPathResolver';
+import { PRESETS } from '../types/exportTypes';
 
 interface TestCase {
   readonly name: string;
-  readonly run: () => void;
+  readonly run: () => void | Promise<void>;
 }
 
 const tests: TestCase[] = [];
-function test(name: string, run: () => void): void {
+function test(name: string, run: () => void | Promise<void>): void {
   tests.push({ name, run });
 }
 
@@ -129,23 +132,61 @@ test('BrowserDetector: Windows adds a LOCALAPPDATA Chrome path when set', () => 
   );
 });
 
+// --- Presets / HTML builder --------------------------------------------------
+
+const extensionPath = path.join(__dirname, '..', '..');
+
+test('PRESETS: Persian is RTL, lang="fa", and uses the Persian stylesheet', () => {
+  assert.deepStrictEqual(PRESETS.persian, {
+    preset: 'persian',
+    lang: 'fa',
+    dir: 'rtl',
+    cssFileName: 'persian.css',
+  });
+});
+
+test('HtmlBuilder: Persian document embeds Vazirmatn and the Persian CSS', async () => {
+  const html = await new HtmlBuilder(extensionPath).build({
+    preset: PRESETS.persian,
+    bodyHtml: '<p>سلام</p>',
+    title: 'آزمون',
+  });
+  assert.ok(html.includes('<html lang="fa" dir="rtl">'), 'expected an RTL Persian document');
+  assert.ok(html.includes("font-family: 'Vazirmatn'"), 'expected an embedded Vazirmatn @font-face');
+  assert.ok(html.includes('font-weight: 700'), 'expected the bold Vazirmatn instance');
+  assert.ok(html.includes('data:font/woff2;base64,'), 'expected the font to be inlined');
+  assert.ok(html.includes('--font-body: "Vazirmatn"'), 'expected the Persian CSS preset to be inlined');
+});
+
+test('HtmlBuilder: English document embeds no fonts and keeps LTR', async () => {
+  const html = await new HtmlBuilder(extensionPath).build({
+    preset: PRESETS.english,
+    bodyHtml: '<p>Hello</p>',
+    title: 'Test',
+  });
+  assert.ok(html.includes('<html lang="en" dir="ltr">'));
+  assert.ok(!html.includes('@font-face'), 'English output should rely on system fonts');
+});
+
 // --- runner ------------------------------------------------------------------
 
 let passed = 0;
 let failed = 0;
-for (const tc of tests) {
-  try {
-    tc.run();
-    passed++;
-    console.log(`  ok   ${tc.name}`);
-  } catch (error) {
-    failed++;
-    console.error(`  FAIL ${tc.name}`);
-    console.error(`       ${error instanceof Error ? error.message : String(error)}`);
+(async () => {
+  for (const tc of tests) {
+    try {
+      await tc.run();
+      passed++;
+      console.log(`  ok   ${tc.name}`);
+    } catch (error) {
+      failed++;
+      console.error(`  FAIL ${tc.name}`);
+      console.error(`       ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
-}
 
-console.log(`\n${passed} passed, ${failed} failed`);
-if (failed > 0) {
-  process.exitCode = 1;
-}
+  console.log(`\n${passed} passed, ${failed} failed`);
+  if (failed > 0) {
+    process.exitCode = 1;
+  }
+})();

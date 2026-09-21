@@ -1,6 +1,6 @@
 # Professional Markdown PDF Exporter
 
-> Export Markdown files to polished Arabic RTL or English LTR A4 PDFs directly from VS Code.
+> Export Markdown files to polished Arabic, Persian or English A4 PDFs directly from VS Code.
 
 Professional Markdown PDF Exporter turns ordinary `.md` files into clean,
 print-ready A4 documents — business reports, proposals, investment memos,
@@ -14,6 +14,7 @@ your machine.
 ## Features
 
 - **Arabic RTL preset** — right-to-left layout with Arabic-friendly typography
+- **Persian RTL preset** — right-to-left layout typeset in Vazirmatn
 - **English LTR preset** — left-to-right layout with English-friendly typography
 - **A4 document rendering** with proper print margins
 - **Professional print CSS** tuned for Chromium's print engine
@@ -21,7 +22,8 @@ your machine.
 - **Table styling** with alternating row stripes
 - **Cover pages**, **note boxes**, **highlight boxes** and **signature sections**
 - **Syntax-highlighted code blocks** — highlighted at export time, no scripts run
-- **Bundled Arabic fonts** (Noto Naskh / Noto Kufi) — identical output on every machine
+- **Bundled fonts** (Noto Naskh / Noto Kufi for Arabic, Vazirmatn for Persian)
+  — identical output on every machine
 - **Local image support** — relative paths are resolved automatically
 - **Right-click export** from the Explorer
 - **Command Palette support**
@@ -33,9 +35,9 @@ your machine.
 
 Actual PDF output rendered from the bundled sample documents:
 
-| English preset | Arabic preset |
-| -------------- | ------------- |
-| ![English sample export](media/screenshot-english.png) | ![Arabic sample export](media/screenshot-arabic.png) |
+| English preset | Arabic preset | Persian preset |
+| -------------- | ------------- | -------------- |
+| ![English sample export](media/screenshot-english.png) | ![Arabic sample export](media/screenshot-arabic.png) | ![Persian sample export](media/screenshot-persian.png) |
 
 _Regenerate these locally with `node scripts/verify-export.js` after `npm run compile`._
 
@@ -75,18 +77,19 @@ npm run compile
 
 Right-click any `.md` or `.markdown` file in the Explorer and choose
 **Export PDF...**. A Quick Pick appears so you can select the Arabic or
-English preset. The PDF is written next to the Markdown file.
+Persian or English preset. The PDF is written next to the Markdown file.
 
 ### Command Palette workflow
 
 With a Markdown file open in the editor, open the Command Palette
 (`Ctrl/Cmd+Shift+P`) and run one of:
 
-| Command                              | Behaviour                                    |
-| ------------------------------------- | -------------------------------------------- |
-| `Markdown PDF: Export PDF...`        | Prompts for Arabic or English, then exports  |
-| `Markdown PDF: Export as Arabic PDF` | Exports directly with the Arabic preset      |
-| `Markdown PDF: Export as English PDF`| Exports directly with the English preset     |
+| Command                               | Behaviour                                       |
+| -------------------------------------- | ----------------------------------------------- |
+| `Markdown PDF: Export PDF...`         | Prompts for a preset, then exports              |
+| `Markdown PDF: Export as Arabic PDF`  | Exports directly with the Arabic preset         |
+| `Markdown PDF: Export as Persian PDF` | Exports directly with the Persian (Vazirmatn) preset |
+| `Markdown PDF: Export as English PDF` | Exports directly with the English preset        |
 
 If the document has unsaved changes it is saved automatically before export.
 Untitled documents must be saved first. If a PDF of the same name already
@@ -127,7 +130,7 @@ If no compatible browser is found, the extension shows:
 ## Custom Markdown HTML classes
 
 Raw HTML is enabled in Markdown, so you can use the preset's document classes
-directly in your `.md` files. Both presets style the following:
+directly in your `.md` files. All presets style the following:
 
 ### `.cover-page`
 
@@ -235,6 +238,21 @@ A minimal Arabic document:
 <div class="note-box">الأرقام أولية.</div>
 ```
 
+A minimal Persian document:
+
+```markdown
+<div class="cover-page">
+  <h1>گزارش فصلی</h1>
+  <p class="document-subtitle">فصل اول ۱۴۰۵</p>
+</div>
+
+## خلاصه
+
+درآمد این فصل به <span class="price">1,250,000 USD</span> رسید.
+
+<div class="note-box">ارقام مقدماتی هستند.</div>
+```
+
 Full, richer examples are in
 [`test/sample-documents/`](test/sample-documents/).
 
@@ -290,6 +308,8 @@ and release sequencing.
 
 [MIT](LICENSE) © Ibrahim Chehab
 
-The Arabic fonts bundled with the extension — **Noto Naskh Arabic** and
-**Noto Kufi Arabic** — are licensed under the SIL Open Font License 1.1
-(see [`src/styles/fonts/OFL.txt`](src/styles/fonts/OFL.txt)).
+The fonts bundled with the extension — **Noto Naskh Arabic** and **Noto Kufi
+Arabic** for the Arabic preset, and **Vazirmatn** for the Persian preset — are
+licensed under the SIL Open Font License 1.1 (see
+[`src/styles/fonts/OFL.txt`](src/styles/fonts/OFL.txt) and
+[`src/styles/fonts/OFL-Vazirmatn.txt`](src/styles/fonts/OFL-Vazirmatn.txt)).
