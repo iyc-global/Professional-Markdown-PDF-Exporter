@@ -89,6 +89,7 @@ async function exportOne(samplePath, preset) {
   const samples = path.join(projectRoot, 'test', 'sample-documents');
   await exportOne(path.join(samples, 'english-sample.md'), 'english');
   await exportOne(path.join(samples, 'arabic-sample.md'), 'arabic');
+  await exportOne(path.join(samples, 'persian-sample.md'), 'persian');
   console.log('\nPipeline verification passed.');
 })().catch((err) => {
   console.error('Verification FAILED:', err);

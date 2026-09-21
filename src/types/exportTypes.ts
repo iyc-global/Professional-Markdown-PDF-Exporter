@@ -3,7 +3,7 @@
  */
 
 /** The CSS/layout preset applied to an exported document. */
-export type PdfPreset = 'arabic' | 'english';
+export type PdfPreset = 'arabic' | 'english' | 'persian';
 
 /** Text direction associated with a preset. */
 export type TextDirection = 'rtl' | 'ltr';
@@ -56,8 +56,8 @@ export interface PresetDescriptor {
   readonly cssFileName: string;
 }
 
-/** Static lookup table for the two supported presets. */
 export const PRESETS: Readonly<Record<PdfPreset, PresetDescriptor>> = {
   arabic: { preset: 'arabic', lang: 'ar', dir: 'rtl', cssFileName: 'arabic.css' },
   english: { preset: 'english', lang: 'en', dir: 'ltr', cssFileName: 'english.css' },
+  persian: { preset: 'persian', lang: 'fa', dir: 'rtl', cssFileName: 'persian.css' },
 };
